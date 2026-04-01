@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenMatch - Golf Community</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1A8C68;--green-light:#E8F5EF;--green-dark:#0A4D3A;--green-mid:#15B87E;
+  --gold:#BA7517;--gold-light:#FFF6E6;--gold-mid:#EF9F27;
+  --red:#E24B4A;--red-light:#FDECEC;
+  --blue:#2563EB;--blue-light:#EEF2FF;
+  --purple:#7C3AED;--purple-light:#F3EEFF;
+  --text:#1A1D21;--muted:#6B7280;--muted2:#9CA3AF;
+  --bg:#FFFFFF;--bg2:#F8F9FA;--bg3:#F1F3F5;
+  --border:#E5E7EB;--border2:#D1D5DB;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg:0 4px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+  --r:12px;--r-lg:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:#F1F3F5;color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:40px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.15);position:relative;display:flex;flex-direction:column}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;flex-shrink:0}
+.status-bar .time{font-size:15px;font-weight:600}
+.status-icons{display:flex;gap:5px;align-items:center}
+.status-icons svg{width:16px;height:16px}
+
+/* Screens */
+.screen-container{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;transform:translateY(8px)}
+.screen.active{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+/* Header */
+.header{padding:8px 20px 12px;flex-shrink:0}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.header h1{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;letter-spacing:-.5px}
+.header-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:.15s}
+.icon-btn:hover{background:var(--bg2)}
+.icon-btn svg{width:18px;height:18px;color:var(--text)}
+.notif-badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;background:var(--red);border-radius:50%;font-size:9px;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid white}
+
+/* Content */
+.content{flex:1;overflow-y:auto;padding:0 20px 20px;-webkit-overflow-scrolling:touch}
+.content::-webkit-scrollbar{display:none}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;letter-spacing:.2px;white-space:nowrap}
+.tag-green{background:var(--green-light);color:var(--green-dark)}
+.tag-gold{background:var(--gold-light);color:var(--gold)}
+.tag-blue{background:var(--blue-light);color:var(--blue)}
+.tag-red{background:var(--red-light);color:var(--red)}
+.tag-purple{background:var(--purple-light);color:var(--purple)}
+.tag-gray{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+.tag-pro{background:linear-gradient(135deg,#FFD700,#FFA500);color:#7C4A00;font-weight:700}
+
+/* Filter pills */
+.filters{display:flex;gap:8px;padding:0 20px 12px;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.filters::-webkit-scrollbar{display:none}
+.pill{padding:8px 16px;border-radius:20px;border:1px solid var(--border);font-size:13px;font-weight:500;cursor:pointer;background:var(--bg);white-space:nowrap;transition:.15s;font-family:'DM Sans',sans-serif}
+.pill.active{background:var(--green-dark);color:white;border-color:var(--green-dark)}
+.pill:hover:not(.active){background:var(--bg2)}
+
+/* Match Cards */
+.match-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;cursor:pointer;transition:.2s}
+.match-card:hover{border-color:var(--border2);box-shadow:var(--shadow)}
+.match-card.live{border-color:var(--green);border-width:1.5px}
+.match-card.hidden{display:none}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.mc-course{font-size:15px;font-weight:600}
+.mc-meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px}
+.mc-meta svg{width:13px;height:13px;flex-shrink:0}
+.mc-info{display:flex;gap:6px;margin:10px 0}
+.mc-slots{display:flex;gap:6px;margin:12px 0}
+.slot{width:44px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.slot-circle{width:40px;height:40px;border-radius:50%;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);transition:.15s}
+.slot-circle.filled{border-style:solid;border-color:var(--green);background:var(--green-light)}
+.slot-circle .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white}
+.slot-name{font-size:10px;color:var(--muted);text-align:center;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-name.filled{color:var(--green-dark);font-weight:500}
+.mc-price{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);margin-top:2px}
+.mc-price-val{font-size:14px;font-weight:600;color:var(--green-dark)}
+.mc-price-note{font-size:11px;color:var(--muted)}
+
+/* Primary button */
+.btn-primary{width:100%;padding:13px;border-radius:var(--r);border:none;background:var(--green-dark);color:white;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:hover{opacity:.9}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary.joined{background:var(--green-light);color:var(--green-dark)}
+.btn-secondary{width:100%;padding:13px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s}
+.btn-secondary:hover{background:var(--bg2)}
+
+/* Score Card */
+.score-entry{background:var(--bg2);border-radius:var(--r);padding:14px;margin-bottom:10px;border:1px solid var(--border)}
+.score-entry.hidden{display:none}
+.score-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.score-player{display:flex;align-items:center;gap:10px}
+.score-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white}
+.score-name{font-size:14px;font-weight:500}
+.score-hcp{font-size:11px;color:var(--muted)}
+.score-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:8px}
+.score-hole{text-align:center}
+.score-hole-num{font-size:9px;color:var(--muted2);margin-bottom:2px}
+.score-hole-val{font-size:12px;font-weight:600;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.score-hole-val.birdie{background:var(--green-light);color:var(--green-dark)}
+.score-hole-val.bogey{background:var(--red-light);color:var(--red)}
+.score-hole-val.par{background:var(--bg);color:var(--text)}
+.score-hole-val.eagle{background:var(--gold-light);color:var(--gold)}
+.score-total{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border)}
+.score-total-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700}
+.score-approval{display:flex;gap:6px;align-items:center}
+.approve-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--green);background:var(--green-light);color:var(--green-dark);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s}
+.approve-btn:hover{background:var(--green);color:white}
+.approve-btn.approved{background:var(--green);color:white;cursor:default}
+
+/* Profile */
+.profile-card{background:linear-gradient(135deg,var(--green-dark),#0D6647);border-radius:var(--r-lg);padding:24px;color:white;margin-bottom:16px;position:relative;overflow:hidden}
+.profile-card::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06)}
+.profile-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.profile-avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;border:3px solid rgba(255,255,255,.3);flex-shrink:0}
+.profile-name{font-size:18px;font-weight:600}
+.profile-location{font-size:13px;opacity:.7;margin-top:2px}
+.profile-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.1);border-radius:var(--r);overflow:hidden}
+.profile-stat{background:rgba(255,255,255,.05);padding:12px 8px;text-align:center}
+.profile-stat-num{font-size:18px;font-weight:700}
+.profile-stat-lbl{font-size:10px;opacity:.6;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+
+/* Leaderboard */
+.lb-tabs{display:flex;gap:0;margin-bottom:16px;background:var(--bg2);border-radius:var(--r);padding:3px;border:1px solid var(--border)}
+.lb-tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;border-radius:9px;transition:.15s}
+.lb-tab.active{background:white;box-shadow:var(--shadow);font-weight:600;color:var(--green-dark)}
+.lb-content{display:none}
+.lb-content.active{display:block}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--border)}
+.lb-row:last-child{border-bottom:none}
+.lb-row.me{background:var(--green-light);border-radius:var(--r);border-bottom:none;margin:4px 0}
+.lb-rank{width:28px;font-size:13px;font-weight:600;color:var(--muted);text-align:center;flex-shrink:0}
+.lb-rank.gold{font-size:18px}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-detail{font-size:11px;color:var(--muted);margin-top:1px}
+.lb-score{text-align:right;flex-shrink:0}
+.lb-score-val{font-size:15px;font-weight:700;color:var(--green-dark)}
+.lb-score-lbl{font-size:10px;color:var(--muted)}
+
+/* Section */
+.section-title{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin:18px 0 10px}
+
+/* Form */
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-bottom:8px;display:block;text-transform:uppercase}
+.form-field{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;font-size:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.15s}
+.form-field:hover{border-color:var(--border2)}
+.form-field-val{font-weight:500}
+.form-field-icon{color:var(--muted)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.format-picker{display:flex;gap:6px;flex-wrap:wrap}
+.fmt-chip{padding:8px 14px;border-radius:var(--r);border:1px solid var(--border);font-size:13px;cursor:pointer;background:var(--bg);font-family:'DM Sans',sans-serif;font-weight:500;transition:.15s}
+.fmt-chip.active{background:var(--green-dark);color:white;border-color:var(--green-dark)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--border)}
+.toggle-label{font-size:14px;font-weight:500}
+.toggle-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.toggle{width:44px;height:24px;border-radius:12px;border:none;cursor:pointer;position:relative;transition:.2s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle.off{background:var(--border)}
+.toggle::after{content:'';position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:white;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.on::after{left:23px}
+.toggle.off::after{left:3px}
+
+/* Player slots in create */
+.create-slot{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px dashed var(--border);border-radius:var(--r);margin-bottom:8px;cursor:pointer;transition:.15s}
+.create-slot:hover{background:var(--bg2)}
+.create-slot.added{border-style:solid;border-color:var(--green);background:var(--green-light)}
+.create-slot .slot-add{width:40px;height:40px;border-radius:50%;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted)}
+
+/* Notification items */
+.notif-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.notif-item:last-child{border-bottom:none}
+.notif-item.unread{opacity:1}
+.notif-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.notif-text{flex:1}
+.notif-title{font-size:14px;font-weight:500}
+.notif-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.notif-time{font-size:11px;color:var(--muted2);margin-top:4px}
+.notif-actions{display:flex;gap:6px;margin-top:8px}
+.notif-btn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.notif-btn.accept{background:var(--green);color:white}
+.notif-btn.decline{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+
+/* Match Detail overlay */
+.detail-overlay{position:absolute;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:.25s;transform:translateX(100%)}
+.detail-overlay.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.detail-header{padding:12px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.detail-back{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.detail-back svg{width:18px;height:18px}
+
+/* Score input modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:150;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:.25s}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal-content{background:var(--bg);width:100%;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:20px;max-height:80vh;overflow-y:auto;animation:slideUp .3s ease-out}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-header h2{font-size:18px;font-weight:600}
+.modal-close{width:32px;height:32px;border:none;background:var(--bg2);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* Stats card */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat-box{background:var(--bg2);border-radius:var(--r);padding:14px 10px;text-align:center;border:1px solid var(--border)}
+.stat-box-num{font-size:20px;font-weight:700;font-family:'Playfair Display',serif}
+.stat-box-lbl{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
+
+/* Pro banner */
+.pro-banner{background:linear-gradient(135deg,#1A1D21,#2D3748);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;color:white;position:relative;overflow:hidden;cursor:pointer}
+.pro-banner::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#FFD700,#FFA500);opacity:.15}
+.pro-banner h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.pro-banner p{font-size:12px;opacity:.7;line-height:1.4}
+.pro-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#7C4A00;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:8px}
+
+/* Bottom nav */
+.bottom-nav{display:flex;border-top:1px solid var(--border);background:var(--bg);flex-shrink:0;padding:6px 0 28px}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 0;cursor:pointer;transition:.15s;position:relative}
+.nav-item svg{width:22px;height:22px;color:var(--muted);transition:.15s}
+.nav-item span{font-size:10px;color:var(--muted);font-weight:500;transition:.15s}
+.nav-item.active svg{color:var(--green-dark)}
+.nav-item.active span{color:var(--green-dark);font-weight:600}
+.nav-item .nav-badge{position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid white}
+
+/* Rating stars */
+.stars{display:flex;gap:2px}
+.star{color:var(--gold);font-size:12px}
+
+/* Scroll hint */
+.scroll-shadow{box-shadow:inset 0 -12px 12px -12px rgba(0,0,0,.05)}
+
+/* Match type icons */
+.match-type-icon{width:8px;height:8px;border-radius:50%;margin-right:4px;display:inline-block}
+
+/* Animations */
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.animate-in{animation:slideUp .3s ease-out}
+.pulse{animation:pulse 2s infinite}
+
+/* Toast */
+.toast{position:absolute;bottom:90px;left:20px;right:20px;background:var(--green-dark);color:white;padding:14px 16px;border-radius:var(--r);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;z-index:200;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Hole-by-hole input */
+.hole-input{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:12px}
+.hole-cell{text-align:center}
+.hole-cell label{font-size:9px;color:var(--muted2);display:block;margin-bottom:2px}
+.hole-cell input{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;text-align:center;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;background:var(--bg2)}
+.hole-cell input:focus{outline:none;border-color:var(--green);background:var(--green-light)}
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <div class="screen-container">
+
+    <!-- ===== FEED SCREEN ===== -->
+    <div class="screen active" id="screen-feed">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <h1>GreenMatch</h1>
+            <div class="header-sub">Milano e dintorni</div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" onclick="showScreen('notifications')">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+              <span class="notif-badge" id="notif-count">3</span>
+            </button>
+            <button class="icon-btn" onclick="showScreen('profile')">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="pill active" onclick="filterFeed(this)">Tutte</div>
+        <div class="pill" onclick="filterFeed(this)">Oggi</div>
+        <div class="pill" onclick="filterFeed(this)">Questa settimana</div>
+        <div class="pill" onclick="filterFeed(this)">Stableford</div>
+        <div class="pill" onclick="filterFeed(this)">Matchplay</div>
+        <div class="pill" onclick="filterFeed(this)">9 buche</div>
+      </div>
+
+      <div class="content" id="feed-content">
+
+        <!-- Live match -->
+        <div class="match-card live animate-in" data-format="Stableford" data-holes="18" data-date="oggi" onclick="showMatchDetail(0)">
+          <div class="mc-top">
+            <div>
+              <div class="mc-course">Le Rovedine Golf Club</div>
+              <div class="mc-meta">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                Oggi · 14:30 · 18 buche
+              </div>
+            </div>
+            <span class="tag tag-green"><span class="pulse">●</span> Live</span>
+          </div>
+          <div class="mc-info">
+            <span class="tag tag-blue">Stableford</span>
+            <span class="tag tag-gray">Tutti gli HCP</span>
+          </div>
+          <div class="mc-slots">
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#1A8C68">GT</div></div><div class="slot-name filled">Gianni T.</div></div>
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#7C3AED">SR</div></div><div class="slot-name filled">Sofia R.</div></div>
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#3B6D11">PB</div></div><div class="slot-name filled">Paolo B.</div></div>
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#BA7517">EA</div></div><div class="slot-name filled">Elena A.</div></div>
+          </div>
+          <button class="btn-primary joined">In corso · Buca 12 di 18</button>
+        </div>
+
+        <!-- Open match 1 -->
+        <div class="match-card animate-in" data-format="Stableford" data-holes="18" data-date="questa-settimana" onclick="showMatchDetail(1)">
+          <div class="mc-top">
+            <div>
+              <div class="mc-course">Golf Club Milano · Brughiera</div>
+              <div class="mc-meta">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Sab 4 apr · 09:00 · 18 buche
+              </div>
+            </div>
+            <span class="tag tag-blue">Stableford</span>
+          </div>
+          <div class="mc-info">
+            <span class="tag tag-gray">HCP 0–20</span>
+            <span class="tag tag-gray">2/4 giocatori</span>
+          </div>
+          <div class="mc-slots">
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#2563EB">LC</div></div><div class="slot-name filled">Luca C.</div></div>
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#7C3AED">MA</div></div><div class="slot-name filled">Marco A.</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+          </div>
+          <div class="mc-price">
+            <div><span class="mc-price-val">€35</span><span class="mc-price-note"> / giocatore</span></div>
+            <span class="tag tag-green" style="font-size:10px">Green fee incluso</span>
+          </div>
+        </div>
+
+        <!-- Open match 2 -->
+        <div class="match-card animate-in" data-format="Medal Play" data-holes="9" data-date="questa-settimana" onclick="showMatchDetail(2)">
+          <div class="mc-top">
+            <div>
+              <div class="mc-course">Barlassina Country Club</div>
+              <div class="mc-meta">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Dom 5 apr · 11:30 · 9 buche
+              </div>
+            </div>
+            <span class="tag tag-gold">Medal Play</span>
+          </div>
+          <div class="mc-info">
+            <span class="tag tag-gray">HCP 5–15</span>
+            <span class="tag tag-gray">1/3 giocatori</span>
+          </div>
+          <div class="mc-slots">
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#3B6D11">FR</div></div><div class="slot-name filled">Federica R.</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+          </div>
+          <div class="mc-price">
+            <div><span class="mc-price-val">€25</span><span class="mc-price-note"> / giocatore</span></div>
+            <span class="tag tag-gray" style="font-size:10px">Solo green fee</span>
+          </div>
+        </div>
+
+        <!-- Open match 3 -->
+        <div class="match-card animate-in" data-format="Matchplay" data-holes="18" data-date="prossima-settimana" onclick="showMatchDetail(3)">
+          <div class="mc-top">
+            <div>
+              <div class="mc-course">Monza Golf Club</div>
+              <div class="mc-meta">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Mar 8 apr · 08:00 · 18 buche
+              </div>
+            </div>
+            <span class="tag tag-purple">Matchplay</span>
+          </div>
+          <div class="mc-info">
+            <span class="tag tag-gray">HCP 0–12</span>
+            <span class="tag tag-gray">1/4 giocatori</span>
+            <span class="tag tag-purple" style="font-size:10px">Competitivo</span>
+          </div>
+          <div class="mc-slots">
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#993556">VC</div></div><div class="slot-name filled">Vittorio C.</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+          </div>
+          <div class="mc-price">
+            <div><span class="mc-price-val">€42</span><span class="mc-price-note"> / giocatore</span></div>
+            <span class="tag tag-green" style="font-size:10px">Green fee + cart</span>
+          </div>
+        </div>
+
+        <!-- Open match 4 -->
+        <div class="match-card animate-in" data-format="Scramble" data-holes="9" data-date="prossima-settimana" onclick="showMatchDetail(4)">
+          <div class="mc-top">
+            <div>
+              <div class="mc-course">Golf dei Laghi</div>
+              <div class="mc-meta">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Gio 10 apr · 15:00 · 9 buche
+              </div>
+            </div>
+            <span class="tag tag-gray">Scramble</span>
+          </div>
+          <div class="mc-info">
+            <span class="tag tag-gray">Tutti gli HCP</span>
+            <span class="tag tag-gray">2/4 giocatori</span>
+            <span class="tag tag-gold" style="font-size:10px">Coppie</span>
+          </div>
+          <div class="mc-slots">
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#E24B4A">AB</div></div><div class="slot-name filled">Alessia B.</div></div>
+            <div class="slot"><div class="slot-circle filled"><div class="avatar" style="background:#0EA5E9">RM</div></div><div class="slot-name filled">Roberto M.</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+            <div class="slot"><div class="slot-circle"><span style="font-size:16px">+</span></div><div class="slot-name">Aperto</div></div>
+          </div>
+          <div class="mc-price">
+            <div><span class="mc-price-val">€20</span><span class="mc-price-note"> / giocatore</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== CREATE MATCH SCREEN ===== -->
+    <div class="screen" id="screen-create">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <h1>Crea partita</h1>
+            <div class="header-sub">Prenota e gioca con la community</div>
+          </div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="form-group">
+          <span class="form-label">Campo da golf</span>
+          <div class="form-field" onclick="cycleFormField(this, ['Golf Club Milano · Brughiera', 'Barlassina CC', 'Le Rovedine'])">
+            <span class="form-field-val">Golf Club Milano · Brughiera</span>
+            <span class="form-field-icon">▾</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Data e Tee Time</span>
+          <div class="form-row">
+            <div class="form-field" onclick="cycleFormField(this, ['Sab 4 apr', 'Dom 5 apr', 'Mar 8 apr'])"><span class="form-field-val">Sab 4 apr</span><span class="form-field-icon">📅</span></div>
+            <div class="form-field" onclick="cycleFormField(this, ['09:00', '10:30', '14:00'])"><span class="form-field-val">09:00</span><span class="form-field-icon">⏰</span></div>
+          </div>
+          <div style="margin-top:8px;padding:10px 12px;background:var(--green-light);border-radius:8px;font-size:12px;color:var(--green-dark);display:flex;align-items:center;gap:6px">
+            <span style="font-size:16px">✓</span> Tee time disponibile · 4 slot
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Formato di gioco</span>
+          <div class="format-picker">
+            <button class="fmt-chip active" onclick="selectChip(this)">Stableford</button>
+            <button class="fmt-chip" onclick="selectChip(this)">Medal Play</button>
+            <button class="fmt-chip" onclick="selectChip(this)">Matchplay</button>
+            <button class="fmt-chip" onclick="selectChip(this)">Skins</button>
+            <button class="fmt-chip" onclick="selectChip(this)">Scramble</button>
+            <button class="fmt-chip" onclick="selectChip(this)">Best Ball</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Numero buche</span>
+          <div class="format-picker">
+            <button class="fmt-chip active" onclick="selectChip(this)">18 buche</button>
+            <button class="fmt-chip" onclick="selectChip(this)">9 buche</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Giocatori</span>
+          <div class="create-slot added">
+            <div class="avatar" style="width:40px;height:40px;font-size:13px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:600">TU</div>
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:500;color:var(--green-dark)">Marco Verdi</div>
+              <div style="font-size:12px;color:var(--green)">HCP 8.4 · ⭐ 4.8</div>
+            </div>
+            <span class="tag tag-green">Organizzatore</span>
+          </div>
+          <div class="create-slot" id="friend-slot-1" onclick="addCreateFriend(this)">
+            <div class="slot-add">+</div>
+            <div style="font-size:13px;color:var(--muted)">Invita un amico o lascia aperto</div>
+          </div>
+          <div class="create-slot" id="friend-slot-2" onclick="addCreateFriend(this)">
+            <div class="slot-add">+</div>
+            <div style="font-size:13px;color:var(--muted)">Slot aperto alla community</div>
+          </div>
+          <div class="create-slot" id="friend-slot-3" onclick="addCreateFriend(this)">
+            <div class="slot-add">+</div>
+            <div style="font-size:13px;color:var(--muted)">Slot aperto alla community</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="toggle-row" style="border-top:none;padding-top:0">
+            <div>
+              <div class="toggle-label">Aperta alla community</div>
+              <div class="toggle-sub">Sconosciuti possono unirsi</div>
+            </div>
+            <button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Filtro handicap</div>
+              <div class="toggle-sub">Limita per livello di gioco</div>
+            </div>
+            <button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button>
+          </div>
+          <div class="form-row" style="margin-top:8px">
+            <div class="form-field"><span class="form-field-val">HCP min: 0</span><span class="form-field-icon">▾</span></div>
+            <div class="form-field"><span class="form-field-val">HCP max: 20</span><span class="form-field-icon">▾</span></div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Competitiva</div>
+              <div class="toggle-sub">Conta per classifica e rating</div>
+            </div>
+            <button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Costo a giocatore</span>
+          <div class="form-field">
+            <span class="form-field-val">€35 (green fee incluso)</span>
+            <span class="form-field-icon">💳</span>
+          </div>
+          <div style="margin-top:6px;font-size:11px;color:var(--muted);padding-left:2px">Pagamento in-app · Prossimamente</div>
+        </div>
+
+        <button class="btn-primary" onclick="publishMatch()" style="margin-bottom:20px">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Pubblica partita
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== SCORES SCREEN ===== -->
+    <div class="screen" id="screen-scores">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <h1>Scorecard</h1>
+            <div class="header-sub">Inserisci e approva gli score</div>
+          </div>
+          <button class="icon-btn" title="Inserisci score" onclick="showScoreInput()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="pill active" onclick="filterScores(this)">Da approvare</div>
+        <div class="pill" onclick="filterScores(this)">I miei score</div>
+        <div class="pill" onclick="filterScores(this)">Recenti</div>
+      </div>
+
+      <div class="content">
+        <!-- Pending approval -->
+        <div class="section-title">In attesa di approvazione</div>
+
+        <div class="score-entry" style="border-color:var(--gold)" data-filter="da-approvare,recenti">
+          <div class="score-header">
+            <div class="score-player">
+              <div class="score-avatar" style="background:#7C3AED">SR</div>
+              <div>
+                <div class="score-name">Sofia Rossi</div>
+                <div class="score-hcp">HCP 6.1 · Barlassina CC · Oggi</div>
+              </div>
+            </div>
+            <span class="tag tag-gold">Da approvare</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">FRONT 9</div>
+          <div class="score-grid">
+            <div class="score-hole"><div class="score-hole-num">1</div><div class="score-hole-val birdie">3</div></div>
+            <div class="score-hole"><div class="score-hole-num">2</div><div class="score-hole-val par">4</div></div>
+            <div class="score-hole"><div class="score-hole-num">3</div><div class="score-hole-val par">5</div></div>
+            <div class="score-hole"><div class="score-hole-num">4</div><div class="score-hole-val bogey">5</div></div>
+            <div class="score-hole"><div class="score-hole-num">5</div><div class="score-hole-val par">3</div></div>
+            <div class="score-hole"><div class="score-hole-num">6</div><div class="score-hole-val birdie">3</div></div>
+            <div class="score-hole"><div class="score-hole-num">7</div><div class="score-hole-val par">4</div></div>
+            <div class="score-hole"><div class="score-hole-num">8</div><div class="score-hole-val bogey">6</div></div>
+            <div class="score-hole"><div class="score-hole-num">9</div><div class="score-hole-val par">4</div></div>
+          </div>
+          <div class="score-total">
+            <div>
+              <span class="score-total-val">37</span>
+              <span style="font-size:12px;color:var(--muted);margin-left:6px">+1 (par 36)</span>
+            </div>
+            <div class="score-approval">
+              <span style="font-size:11px;color:var(--muted)">1/3 approvazioni</span>
+              <button class="approve-btn" onclick="approveScore(this)">✓ Approva</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-entry" style="border-color:var(--gold)" data-filter="da-approvare,recenti">
+          <div class="score-header">
+            <div class="score-player">
+              <div class="score-avatar" style="background:#2563EB">LC</div>
+              <div>
+                <div class="score-name">Luca Colombo</div>
+                <div class="score-hcp">HCP 12.3 · Le Rovedine · Ieri</div>
+              </div>
+            </div>
+            <span class="tag tag-gold">Da approvare</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">FRONT 9</div>
+          <div class="score-grid">
+            <div class="score-hole"><div class="score-hole-num">1</div><div class="score-hole-val par">4</div></div>
+            <div class="score-hole"><div class="score-hole-num">2</div><div class="score-hole-val bogey">5</div></div>
+            <div class="score-hole"><div class="score-hole-num">3</div><div class="score-hole-val bogey">6</div></div>
+            <div class="score-hole"><div class="score-hole-num">4</div><div class="score-hole-val par">4</div></div>
+            <div class="score-hole"><div class="score-hole-num">5</div><div class="score-hole-val birdie">2</div></div>
+            <div class="score-hole"><div class="score-hole-num">6</div><div class="score-hole-val par">4</div></div>
+            <div class="score-hole"><div class="score-hole-num">7</div><div class="score-hole-val par">4</div></div>
+            <div class="score-hole"><div class="score-hole-num">8</div><div class="score-hole-val bogey">5</div></div>
+            <div class="score-hole"><div class="score-hole-num">9</div><div class="score-hole-val par">4</div></div>
+          </div>
+          <div class="score-total">
+            <div>
+              <span class="score-total-val">38</span>
+              <span style="font-size:12px;color:var(--muted);margin-left:6px">+2 (par 36)</span>
+            </div>
+            <div class="score-approval">
+              <span style="font-size:11px;color:var(--muted)">2/3 approvazioni</span>
+              <button class="approve-btn" onclick="approveScore(this)">✓ Approva</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Approved scores -->
+        <div class="section-title">Score approvati</div>
+
+        <div class="score-entry" data-filter="i-miei-score,recenti">
+          <div class="score-header">
+            <div class="score-player">
+              <div class="score-avatar" style="background:var(--green)">TU</div>
+              <div>
+                <div class="score-name">Tu · Marco Verdi</div>
+                <div class="score-hcp">HCP 8.4 · Golf Club Milano · 29 mar</div>
+              </div>
+            </div>
+            <span class="tag tag-green">✓ Approvato</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">18 BUCHE · STABLEFORD</div>
+          <div class="score-total" style="border-top:none;padding-top:0">
+            <div>
+              <span class="score-total-val" style="color:var(--green)">38 pts</span>
+              <span style="font-size:12px;color:var(--muted);margin-left:6px">Lordo 78</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px">
+              <span style="font-size:11px;color:var(--green);font-weight:600">3/3 ✓</span>
+              <span class="tag tag-green" style="font-size:10px">+120 rating</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-entry" data-filter="i-miei-score,recenti">
+          <div class="score-header">
+            <div class="score-player">
+              <div class="score-avatar" style="background:var(--green)">TU</div>
+              <div>
+                <div class="score-name">Tu · Marco Verdi</div>
+                <div class="score-hcp">HCP 9.1 · Barlassina CC · 22 mar</div>
+              </div>
+            </div>
+            <span class="tag tag-green">✓ Approvato</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">9 BUCHE · MEDAL PLAY</div>
+          <div class="score-total" style="border-top:none;padding-top:0">
+            <div>
+              <span class="score-total-val">21 pts</span>
+              <span style="font-size:12px;color:var(--muted);margin-left:6px">Lordo 40</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px">
+              <span style="font-size:11px;color:var(--green);font-weight:600">2/2 ✓</span>
+              <span class="tag tag-green" style="font-size:10px">+85 rating</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== LEADERBOARD SCREEN ===== -->
+    <div class="screen" id="screen-leaderboard">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <h1>Classifica</h1>
+            <div class="header-sub">Community Milano · Aprile 2026</div>
+          </div>
+          <span class="tag tag-gold">Mensile</span>
+        </div>
+      </div>
+
+      <div style="padding:0 20px 8px">
+        <div class="lb-tabs">
+          <div class="lb-tab active" onclick="switchLbTab(this,'individual')">Individuale</div>
+          <div class="lb-tab" onclick="switchLbTab(this,'doubles')">Coppie</div>
+          <div class="lb-tab" onclick="switchLbTab(this,'wins')">Vittorie</div>
+        </div>
+      </div>
+
+      <div class="filters" style="padding-bottom:8px">
+        <div class="pill active" onclick="filterLeaderboard(this)">Punti</div>
+        <div class="pill" onclick="filterLeaderboard(this)">HCP medio</div>
+        <div class="pill" onclick="filterLeaderboard(this)">Win rate</div>
+        <div class="pill" onclick="filterLeaderboard(this)">Birdie %</div>
+      </div>
+
+      <div class="content">
+        <div class="lb-content active" id="lb-individual"></div>
+        <div class="lb-content" id="lb-doubles"></div>
+        <div class="lb-content" id="lb-wins"></div>
+      </div>
+    </div>
+
+    <!-- ===== NOTIFICATIONS SCREEN ===== -->
+    <div class="screen" id="screen-notifications">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <h1>Notifiche</h1>
+            <div class="header-sub" id="notif-count-sub">3 nuove</div>
+          </div>
+          <span class="tag tag-gray" style="cursor:pointer" onclick="markAllRead()">Segna lette</span>
+        </div>
+      </div>
+      <div class="content" id="notifications-list">
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:var(--gold-light)">🏌️</div>
+          <div class="notif-text">
+            <div class="notif-title">Sofia Rossi ha postato uno score</div>
+            <div class="notif-desc">Ha giocato a Barlassina CC · 9 buche, 37 (+1). Ha bisogno della tua approvazione.</div>
+            <div class="notif-time">5 minuti fa</div>
+            <div class="notif-actions">
+              <button class="notif-btn accept" onclick="approveNotif(this)">Approva score</button>
+              <button class="notif-btn decline" onclick="declineNotif(this)">Rifiuta</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:var(--green-light)">⛳</div>
+          <div class="notif-text">
+            <div class="notif-title">Luca C. ti ha invitato</div>
+            <div class="notif-desc">Golf Club Milano · Sab 4 apr alle 09:00 · Stableford 18 buche. 2 posti ancora liberi!</div>
+            <div class="notif-time">1 ora fa</div>
+            <div class="notif-actions">
+              <button class="notif-btn accept" onclick="acceptNotif(this)">Unisciti</button>
+              <button class="notif-btn decline" onclick="declineNotif(this)">Declina</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:var(--blue-light)">📊</div>
+          <div class="notif-text">
+            <div class="notif-title">Il tuo score è stato approvato!</div>
+            <div class="notif-desc">Tutti i 3 giocatori hanno confermato il tuo score al Golf Club Milano. +120 punti rating.</div>
+            <div class="notif-time">3 ore fa</div>
+          </div>
+        </div>
+
+        <div class="notif-item">
+          <div class="notif-icon" style="background:var(--purple-light)">🏆</div>
+          <div class="notif-text">
+            <div class="notif-title">Sei salito in classifica!</div>
+            <div class="notif-desc">Sei passato dalla posizione #9 alla #7 nella classifica mensile di Milano.</div>
+            <div class="notif-time">Ieri</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE SCREEN ===== -->
+    <div class="screen" id="screen-profile">
+      <div class="header">
+        <div class="header-row">
+          <div>
+            <h1>Profilo</h1>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" onclick="showSettings()"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="profile-card">
+          <div class="profile-top">
+            <div class="profile-avatar">MV</div>
+            <div style="flex:1">
+              <div class="profile-name">Marco Verdi</div>
+              <div class="profile-location">Milano · Membro da Gen 2024</div>
+              <div class="profile-tags">
+                <span class="tag" style="background:rgba(255,255,255,.15);color:white;font-size:10px">HCP 8.4</span>
+                <span class="tag" style="background:rgba(255,255,255,.15);color:white;font-size:10px">⭐ 4.8</span>
+                <span class="tag" style="background:rgba(255,215,0,.2);color:#FFD700;font-size:10px">Intermedio</span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="profile-stat"><div class="profile-stat-num">23</div><div class="profile-stat-lbl">Partite</div></div>
+            <div class="profile-stat"><div class="profile-stat-num">14</div><div class="profile-stat-lbl">Campi</div></div>
+            <div class="profile-stat"><div class="profile-stat-num">4W</div><div class="profile-stat-lbl">Vittorie</div></div>
+            <div class="profile-stat"><div class="profile-stat-num">1440</div><div class="profile-stat-lbl">Rating</div></div>
+          </div>
+        </div>
+
+        <div class="section-title">Rating giocatore</div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-box-num" style="color:var(--gold)">4.8</div>
+            <div class="stat-box-lbl">Media</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-num">18</div>
+            <div class="stat-box-lbl">Recensioni</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-num" style="color:var(--green)">100%</div>
+            <div class="stat-box-lbl">Score OK</div>
+          </div>
+        </div>
+
+        <div class="section-title">Ultime partite</div>
+        <div style="border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px">
+          <div class="lb-row">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">⛳</div>
+            <div class="lb-info">
+              <div class="lb-name">Golf Club Milano</div>
+              <div class="lb-detail">29 mar · Stableford · 18 buche</div>
+            </div>
+            <div class="lb-score">
+              <div class="lb-score-val" style="color:var(--green)">+38 pts</div>
+              <div class="lb-score-lbl">1° posto · ✓</div>
+            </div>
+          </div>
+          <div class="lb-row">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">⛳</div>
+            <div class="lb-info">
+              <div class="lb-name">Barlassina CC</div>
+              <div class="lb-detail">22 mar · Medal · 9 buche</div>
+            </div>
+            <div class="lb-score">
+              <div class="lb-score-val">+21 pts</div>
+              <div class="lb-score-lbl">2° posto · ✓</div>
+            </div>
+          </div>
+          <div class="lb-row">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">⛳</div>
+            <div class="lb-info">
+              <div class="lb-name">Le Rovedine</div>
+              <div class="lb-detail">15 mar · Matchplay · 18 buche</div>
+            </div>
+            <div class="lb-score">
+              <div class="lb-score-val" style="color:var(--red)">Persa</div>
+              <div class="lb-score-lbl">2&1 · ✓</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">Livello community</div>
+        <div style="border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px">
+          <div class="lb-row" style="opacity:.4">
+            <span style="font-size:18px;width:28px;text-align:center">🌱</span>
+            <div class="lb-info"><div class="lb-name">Principiante</div><div class="lb-detail">HCP 19–36</div></div>
+          </div>
+          <div class="lb-row" style="opacity:.4">
+            <span style="font-size:18px;width:28px;text-align:center">🏌️</span>
+            <div class="lb-info"><div class="lb-name">Amatore</div><div class="lb-detail">HCP 13–18</div></div>
+          </div>
+          <div class="lb-row me">
+            <span style="font-size:18px;width:28px;text-align:center">🎯</span>
+            <div class="lb-info"><div class="lb-name" style="color:var(--green-dark)">Intermedio</div><div class="lb-detail" style="color:var(--green)">HCP 7–12 · Sei qui!</div></div>
+          </div>
+          <div class="lb-row">
+            <span style="font-size:18px;width:28px;text-align:center">⭐</span>
+            <div class="lb-info"><div class="lb-name">Avanzato</div><div class="lb-detail">HCP 3–6</div></div>
+          </div>
+          <div class="lb-row">
+            <span style="font-size:18px;width:28px;text-align:center">🏆</span>
+            <div class="lb-info"><div class="lb-name">Pro</div><div class="lb-detail">HCP 0–2</div></div>
+          </div>
+        </div>
+
+        <!-- Pro upsell in profile -->
+        <div class="pro-banner" onclick="showToast('GreenMatch Pro · Prossimamente!')">
+          <div class="pro-badge">⭐ PRO</div>
+          <h3>GreenMatch Pro</h3>
+          <p>Statistiche avanzate, analisi tendenze, confronto giocatori, prenotazione tee time prioritaria e pagamento in-app.</p>
+          <div style="margin-top:10px;padding:8px 16px;background:rgba(255,255,255,.15);border-radius:8px;display:inline-block;font-size:13px;font-weight:600">€9.99/mese · Prossimamente</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== MATCH DETAIL OVERLAY ===== -->
+    <div class="detail-overlay" id="match-detail">
+      <div class="detail-header">
+        <button class="detail-back" onclick="closeDetail()">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="flex:1">
+          <div style="font-size:16px;font-weight:600" id="detail-title">Golf Club Milano</div>
+          <div style="font-size:12px;color:var(--muted)" id="detail-sub">Sab 4 apr · 09:00</div>
+        </div>
+        <span class="tag" id="detail-format" style="display:none"></span>
+      </div>
+      <div class="content" id="detail-content">
+        <!-- Will be populated by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showScreen('feed')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Partite</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('create')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Crea</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('scores')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span>Score</span>
+      <div class="nav-badge"></div>
+    </div>
+    <div class="nav-item" onclick="showScreen('leaderboard')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Classifica</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('profile')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Profilo</span>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// DATA STRUCTURES
+const matchData = [
+  {
+    id: 'live',
+    course: 'Le Rovedine Golf Club',
+    date: 'Oggi',
+    time: '14:30',
+    format: 'Stableford',
+    holes: '18',
+    hcpRange: 'Tutti gli HCP',
+    players: 4,
+    slots: 4,
+    cost: '€35',
+    greenFee: true,
+    players_list: [
+      { name: 'Gianni Tomasi', initials: 'GT', hcp: '4.2', rating: '4.9' },
+      { name: 'Sofia Rossi', initials: 'SR', hcp: '6.1', rating: '4.8' },
+      { name: 'Paolo Bianchi', initials: 'PB', hcp: '9.8', rating: '4.7' },
+      { name: 'Elena Azevedo', initials: 'EA', hcp: '7.3', rating: '4.6' }
+    ],
+    organizer: 'Gianni Tomasi'
+  },
+  {
+    id: 'match1',
+    course: 'Golf Club Milano · Brughiera',
+    date: 'Sab 4 apr',
+    time: '09:00',
+    format: 'Stableford',
+    holes: '18',
+    hcpRange: '0–20',
+    players: 2,
+    slots: 4,
+    cost: '€35',
+    greenFee: true,
+    players_list: [
+      { name: 'Luca Colombo', initials: 'LC', hcp: '12.3', rating: '4.6' },
+      { name: 'Marco Alberti', initials: 'MA', hcp: '8.7', rating: '4.9' }
+    ],
+    organizer: 'Luca Colombo'
+  },
+  {
+    id: 'match2',
+    course: 'Barlassina Country Club',
+    date: 'Dom 5 apr',
+    time: '11:30',
+    format: 'Medal Play',
+    holes: '9',
+    hcpRange: '5–15',
+    players: 1,
+    slots: 3,
+    cost: '€25',
+    greenFee: false,
+    players_list: [
+      { name: 'Federica Rossi', initials: 'FR', hcp: '10.2', rating: '4.5' }
+    ],
+    organizer: 'Federica Rossi'
+  },
+  {
+    id: 'match3',
+    course: 'Monza Golf Club',
+    date: 'Mar 8 apr',
+    time: '08:00',
+    format: 'Matchplay',
+    holes: '18',
+    hcpRange: '0–12',
+    players: 1,
+    slots: 4,
+    cost: '€42',
+    greenFee: true,
+    players_list: [
+      { name: 'Vittorio Costa', initials: 'VC', hcp: '5.3', rating: '4.8' }
+    ],
+    organizer: 'Vittorio Costa'
+  },
+  {
+    id: 'match4',
+    course: 'Golf dei Laghi',
+    date: 'Gio 10 apr',
+    time: '15:00',
+    format: 'Scramble',
+    holes: '9',
+    hcpRange: 'Tutti gli HCP',
+    players: 2,
+    slots: 4,
+    cost: '€20',
+    greenFee: false,
+    players_list: [
+      { name: 'Alessia Bianchi', initials: 'AB', hcp: '11.5', rating: '4.4' },
+      { name: 'Roberto Marini', initials: 'RM', hcp: '6.8', rating: '4.7' }
+    ],
+    organizer: 'Alessia Bianchi'
+  }
+];
+
+const friendNames = ['Andrea Fontana', 'Giulia Neri', 'Tommaso Ricci'];
+const friendColors = ['#7C3AED', '#3B6D11', '#993556'];
+
+// LEADERBOARD DATA
+const leaderboardData = [
+  { name: 'Gianni Rossi', initials: 'GR', points: 2840, hcp: 4.2, winRate: 75, birdiePercentage: 12.3, wins: 9, losses: 3, color: '#BA7517' },
+  { name: 'Sofia Marchetti', initials: 'SM', points: 2510, hcp: 6.1, winRate: 70, birdiePercentage: 10.8, wins: 7, losses: 3, color: '#7C3AED' },
+  { name: 'Paolo Bianchi', initials: 'PB', points: 2190, hcp: 9.8, winRate: 67, birdiePercentage: 9.5, wins: 6, losses: 3, color: '#3B6D11' },
+  { name: 'Laura Ferrari', initials: 'LF', points: 1980, hcp: 11.2, winRate: 62, birdiePercentage: 8.2, wins: 5, losses: 3, color: '#E24B4A' },
+  { name: 'Alberto Basso', initials: 'AB', points: 1720, hcp: 7.5, winRate: 71, birdiePercentage: 11.1, wins: 5, losses: 2, color: '#0EA5E9' },
+  { name: 'Vittorio Costa', initials: 'VC', points: 1560, hcp: 5.3, winRate: 67, birdiePercentage: 13.5, wins: 4, losses: 2, color: '#993556' },
+  { name: 'Tu · Marco Verdi', initials: 'MV', points: 1440, hcp: 8.4, winRate: 67, birdiePercentage: 9.8, wins: 4, losses: 2, color: '#1A8C68', isMe: true }
+];
+
+const doublesData = [
+  { team: 'Rossi & Marchetti', points: 4350, color1: '#BA7517', color2: '#7C3AED' },
+  { team: 'Colombo & Bianchi', points: 3890, color1: '#2563EB', color2: '#3B6D11' },
+  { team: 'Ferrari & Costa', points: 3540, color1: '#E24B4A', color2: '#993556' },
+  { team: 'Basso & Azevedo', points: 3120, color1: '#0EA5E9', color2: '#BA7517' }
+];
+
+// NAVIGATION
+function showScreen(id) {
+  document.getElementById('match-detail').classList.remove('active');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const screen = document.getElementById('screen-' + id);
+  if (screen) screen.classList.add('active');
+
+  const navMap = { feed: 0, create: 1, scores: 2, leaderboard: 3, profile: 4, notifications: -1 };
+  const idx = navMap[id];
+  if (idx >= 0) document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
+
+  if (id === 'leaderboard') renderLeaderboard('individual', 'punti');
+}
+
+// FEED FILTERING
+function filterFeed(el) {
+  const filter = el.textContent.trim();
+  const cards = document.querySelectorAll('#feed-content .match-card');
+
+  document.querySelectorAll('.filters .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+
+  cards.forEach(card => {
+    card.classList.remove('hidden');
+
+    if (filter === 'Tutte') return;
+
+    const cardDate = card.getAttribute('data-date');
+    const cardFormat = card.getAttribute('data-format');
+    const cardHoles = card.getAttribute('data-holes');
+
+    let show = false;
+    if (filter === 'Oggi' && cardDate === 'oggi') show = true;
+    else if (filter === 'Questa settimana' && (cardDate === 'oggi' || cardDate === 'questa-settimana')) show = true;
+    else if (filter === 'Stableford' && cardFormat === 'Stableford') show = true;
+    else if (filter === 'Matchplay' && cardFormat === 'Matchplay') show = true;
+    else if (filter === '9 buche' && cardHoles === '9') show = true;
+
+    if (!show) card.classList.add('hidden');
+  });
+}
+
+// SCORES FILTERING
+function filterScores(el) {
+  const filter = el.textContent.trim();
+  const entries = document.querySelectorAll('.score-entry');
+
+  document.querySelectorAll('.filters .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+
+  entries.forEach(entry => {
+    entry.classList.remove('hidden');
+    const filterAttr = entry.getAttribute('data-filter') || '';
+
+    if (filter === 'Da approvare') {
+      if (!filterAttr.includes('da-approvare')) entry.classList.add('hidden');
+    } else if (filter === 'I miei score') {
+      if (!filterAttr.includes('i-miei-score')) entry.classList.add('hidden');
+    } else if (filter === 'Recenti') {
+      if (!filterAttr.includes('recenti')) entry.classList.add('hidden');
+    }
+  });
+}
+
+// LEADERBOARD FILTERING
+function filterLeaderboard(el) {
+  const filter = el.textContent.trim();
+  const activeTab = document.querySelector('.lb-tab.active').textContent.trim();
+
+  document.querySelectorAll('.filters .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+
+  const filterMap = {
+    'Punti': 'punti',
+    'HCP medio': 'hcp',
+    'Win rate': 'winrate',
+    'Birdie %': 'birdie'
+  };
+
+  const tabMap = {
+    'Individuale': 'individual',
+    'Coppie': 'doubles',
+    'Vittorie': 'wins'
+  };
+
+  renderLeaderboard(tabMap[activeTab], filterMap[filter]);
+}
+
+function renderLeaderboard(type, metric) {
+  const contentId = `lb-${type}`;
+  const content = document.getElementById(contentId);
+  if (!content) return;
+
+  let rows = '';
+
+  if (type === 'individual') {
+    let sorted = [...leaderboardData];
+
+    if (metric === 'hcp') {
+      sorted.sort((a, b) => a.hcp - b.hcp);
+    } else if (metric === 'winrate') {
+      sorted.sort((a, b) => b.winRate - a.winRate);
+    } else if (metric === 'birdie') {
+      sorted.sort((a, b) => b.birdiePercentage - a.birdiePercentage);
+    } else {
+      sorted.sort((a, b) => b.points - a.points);
+    }
+
+    sorted.forEach((p, i) => {
+      const rank = i + 1;
+      const rankDisplay = rank <= 3 ? ['🥇', '🥈', '🥉'][i] : rank;
+      let scoreVal = '', scoreLbl = '';
+
+      if (metric === 'hcp') {
+        scoreVal = p.hcp.toFixed(1);
+        scoreLbl = 'HCP';
+      } else if (metric === 'winrate') {
+        scoreVal = p.winRate + '%';
+        scoreLbl = 'Win rate';
+      } else if (metric === 'birdie') {
+        scoreVal = p.birdiePercentage.toFixed(1) + '%';
+        scoreLbl = 'Birdie %';
+      } else {
+        scoreVal = p.points;
+        scoreLbl = 'punti';
+      }
+
+      const meClass = p.isMe ? ' me' : '';
+      rows += `
+        <div class="lb-row${meClass}">
+          <span class="lb-rank${rank <= 3 ? ' gold' : ''}">${rankDisplay}</span>
+          <div class="avatar" style="width:38px;height:38px;font-size:12px;background:${p.color};border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:600;flex-shrink:0">${p.initials}</div>
+          <div class="lb-info">
+            <div class="lb-name${p.isMe ? ' ' : ''}" style="${p.isMe ? 'color:var(--green-dark)' : ''}">${p.name}</div>
+            <div class="lb-detail" style="${p.isMe ? 'color:var(--green)' : ''}">${p.wins}W ${p.losses}L · HCP ${p.hcp}</div>
+          </div>
+          <div class="lb-score">
+            <div class="lb-score-val">${scoreVal}</div>
+            <div class="lb-score-lbl">${scoreLbl}</div>
+          </div>
+        </div>
+      `;
+    });
+  } else if (type === 'doubles') {
+    doublesData.forEach((team, i) => {
+      rows += `
+        <div class="lb-row">
+          <span class="lb-rank">${i + 1}</span>
+          <div style="display:flex;gap:3px;width:38px;flex-shrink:0">
+            <div class="avatar" style="width:18px;height:36px;font-size:11px;background:${team.color1};border-radius:4px;display:flex;align-items:center;justify-content:center;color:white;font-weight:600"></div>
+            <div class="avatar" style="width:18px;height:36px;font-size:11px;background:${team.color2};border-radius:4px;display:flex;align-items:center;justify-content:center;color:white;font-weight:600"></div>
+          </div>
+          <div class="lb-info">
+            <div class="lb-name">${team.team}</div>
+            <div class="lb-detail">Partnership</div>
+          </div>
+          <div class="lb-score">
+            <div class="lb-score-val">${team.points}</div>
+            <div class="lb-score-lbl">punti</div>
+          </div>
+        </div>
+      `;
+    });
+  } else if (type === 'wins') {
+    let sorted = [...leaderboardData].sort((a, b) => b.wins - a.wins);
+    sorted.forEach((p, i) => {
+      rows += `
+        <div class="lb-row${p.isMe ? ' me' : ''}">
+          <span class="lb-rank">${i + 1}</span>
+          <div class="avatar" style="width:38px;height:38px;font-size:12px;background:${p.color};border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:600;flex-shrink:0">${p.initials}</div>
+          <div class="lb-info">
+            <div class="lb-name" style="${p.isMe ? 'color:var(--green-dark)' : ''}">${p.name}</div>
+            <div class="lb-detail" style="${p.isMe ? 'color:var(--green)' : ''}">${p.wins} vittorie · ${p.losses} sconfitte</div>
+          </div>
+          <div class="lb-score">
+            <div class="lb-score-val">${p.wins}</div>
+            <div class="lb-score-lbl">Vittorie</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  content.innerHTML = `<div style="border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden">${rows}</div>`;
+
+  if (type === 'individual') {
+    content.innerHTML += `
+      <div class="section-title">Il tuo andamento</div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-box-num" style="color:var(--green)">4W</div><div class="stat-box-lbl">Vittorie</div></div>
+        <div class="stat-box"><div class="stat-box-num">67%</div><div class="stat-box-lbl">Win Rate</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:var(--green)">+2.1</div><div class="stat-box-lbl">Δ HCP</div></div>
+      </div>
+      <div class="pro-banner" onclick="showToast('GreenMatch Pro · Prossimamente!')">
+        <div class="pro-badge">⭐ PRO</div>
+        <h3>Sblocca statistiche avanzate</h3>
+        <p>Analisi score buca per buca, tendenze GIR e FIR, confronto con altri giocatori, e molto altro.</p>
+      </div>
+    `;
+  }
+}
+
+function switchLbTab(el, type) {
+  document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+
+  document.querySelectorAll('.lb-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(`lb-${type}`).classList.add('active');
+
+  renderLeaderboard(type, 'punti');
+}
+
+// MATCH DETAIL
+function showMatchDetail(index) {
+  const match = matchData[index];
+  const tagClass = match.format === 'Stableford' ? 'tag-blue' :
+                   match.format === 'Medal Play' ? 'tag-gold' :
+                   match.format === 'Matchplay' ? 'tag-purple' : 'tag-gray';
+
+  document.getElementById('detail-title').textContent = match.course;
+  document.getElementById('detail-sub').textContent = `${match.date} · ${match.time}`;
+  document.getElementById('detail-format').textContent = match.format;
+  document.getElementById('detail-format').className = `tag ${tagClass}`;
+
+  let playerRows = '';
+  let openSlots = match.slots - match.players;
+
+  match.players_list.forEach(p => {
+    playerRows += `
+      <div class="lb-row">
+        <div class="avatar" style="width:38px;height:38px;font-size:12px;background:${getPlayerColor(p.initials)};border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:600;flex-shrink:0">${p.initials}</div>
+        <div class="lb-info">
+          <div class="lb-name">${p.name}</div>
+          <div class="lb-detail">HCP ${p.hcp} · ⭐ ${p.rating} · ${Math.floor(Math.random() * 20 + 5)} partite</div>
+        </div>
+        ${p.name === match.organizer ? '<span class="tag tag-green" style="font-size:10px">Organizzatore</span>' : '<span class="tag tag-gray" style="font-size:10px">Confermato</span>'}
+      </div>
+    `;
+  });
+
+  for (let i = 0; i < openSlots; i++) {
+    playerRows += `
+      <div class="lb-row" style="opacity:.5">
+        <div style="width:38px;height:38px;border-radius:50%;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:var(--muted)">+</div>
+        <div class="lb-info"><div class="lb-name" style="color:var(--muted)">Slot aperto</div><div class="lb-detail">In attesa di un giocatore</div></div>
+      </div>
+    `;
+  }
+
+  const detailContent = document.getElementById('detail-content');
+  detailContent.innerHTML = `
+    <div style="background:var(--bg2);border-radius:var(--r-lg);padding:16px;margin-bottom:16px;border:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div style="font-size:13px;font-weight:600">Dettagli partita</div>
+        </div>
+        <span class="tag tag-green">Aperta</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+        <div><span style="color:var(--muted)">Formato:</span> <strong>${match.format}</strong></div>
+        <div><span style="color:var(--muted)">Buche:</span> <strong>${match.holes}</strong></div>
+        <div><span style="color:var(--muted)">HCP range:</span> <strong>${match.hcpRange}</strong></div>
+        <div><span style="color:var(--muted)">Posti:</span> <strong>${match.players}/${match.slots} occupati</strong></div>
+        <div><span style="color:var(--muted)">Costo:</span> <strong>${match.cost}/giocatore</strong></div>
+        <div><span style="color:var(--muted)">Tipo:</span> <strong>Competitiva</strong></div>
+      </div>
+    </div>
+
+    <div class="section-title">Giocatori</div>
+    <div style="border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px">
+      ${playerRows}
+    </div>
+
+    <div class="section-title">Pagamento</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:24px">💳</span>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500">${match.cost} · ${match.greenFee ? 'Green fee incluso' : 'Solo green fee'}</div>
+        <div style="font-size:12px;color:var(--muted)">Pagamento in-app · Prossimamente</div>
+      </div>
+      <span class="tag tag-gray" style="font-size:10px">Coming soon</span>
+    </div>
+
+    <button class="btn-primary" onclick="joinFromDetail()" id="detail-join-btn" style="margin-bottom:12px">
+      Unisciti alla partita · ${match.cost}
+    </button>
+    <button class="btn-secondary" style="margin-bottom:20px" onclick="showToast('Chat organizzatore · Prossimamente!')">
+      Contatta l'organizzatore
+    </button>
+  `;
+
+  document.getElementById('match-detail').classList.add('active');
+}
+
+function getPlayerColor(initials) {
+  const colors = { 'GT': '#1A8C68', 'SR': '#7C3AED', 'PB': '#3B6D11', 'EA': '#BA7517', 'LC': '#2563EB', 'MA': '#7C3AED', 'FR': '#3B6D11', 'VC': '#993556', 'AB': '#E24B4A', 'RM': '#0EA5E9' };
+  return colors[initials] || '#666';
+}
+
+function closeDetail() {
+  document.getElementById('match-detail').classList.remove('active');
+}
+
+function joinFromDetail() {
+  const btn = document.getElementById('detail-join-btn');
+  if (btn.classList.contains('joined')) return;
+  btn.classList.add('joined');
+  btn.innerHTML = '✓ Sei nel gruppo!';
+  showToast('Ti sei unito alla partita!');
+}
+
+// SCORES
+function approveScore(btn) {
+  if (btn.classList.contains('approved')) return;
+  btn.classList.add('approved');
+  btn.textContent = '✓ Approvato';
+  const approvalText = btn.previousElementSibling;
+  if (approvalText) {
+    const matches = approvalText.textContent.match(/(\d+)\/(\d+)/);
+    if (matches) {
+      const current = parseInt(matches[1]);
+      const total = parseInt(matches[2]);
+      if (current < total) {
+        approvalText.textContent = (current + 1) + '/' + total + ' approvazioni';
+      }
+    }
+  }
+  showToast('Score approvato con successo!');
+}
+
+function showScoreInput() {
+  showToast('Inserimento score · Seleziona la partita e inserisci gli score delle 18 buche');
+}
+
+// CREATE MATCH
+const friendIndex = { 'friend-slot-1': 0, 'friend-slot-2': 1, 'friend-slot-3': 2 };
+
+function addCreateFriend(el) {
+  if (el.classList.contains('added')) return;
+  el.classList.add('added');
+  const slotId = el.id;
+  const friendIdx = friendIndex[slotId];
+  const name = friendNames[friendIdx];
+  const color = friendColors[friendIdx];
+  const initials = name.split(' ').map(n => n[0]).join('');
+
+  el.innerHTML = `
+    <div class="avatar" style="width:40px;height:40px;font-size:13px;background:${color};border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:600">${initials}</div>
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:500;color:var(--green-dark)">${name}</div>
+      <div style="font-size:12px;color:var(--green)">HCP ${(Math.random() * 20).toFixed(1)} · ⭐ ${(4 + Math.random()).toFixed(1)}</div>
+    </div>
+    <span class="tag tag-green" style="font-size:10px">Invitato</span>
+  `;
+}
+
+function publishMatch() {
+  showToast('Partita pubblicata! La community può vederla.');
+  setTimeout(() => showScreen('feed'), 1500);
+}
+
+function selectChip(el) {
+  el.closest('.format-picker').querySelectorAll('.fmt-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function cycleFormField(el, options) {
+  const valEl = el.querySelector('.form-field-val');
+  const current = valEl.textContent;
+  const currentIndex = options.indexOf(current);
+  const nextIndex = (currentIndex + 1) % options.length;
+  valEl.textContent = options[nextIndex];
+}
+
+// NOTIFICATIONS
+function markAllRead() {
+  const items = document.querySelectorAll('.notif-item');
+  items.forEach(item => item.classList.remove('unread'));
+  document.getElementById('notif-count').textContent = '0';
+  document.getElementById('notif-count-sub').textContent = '0 nuove';
+  showToast('Tutte le notifiche segnate come lette');
+}
+
+function approveNotif(btn) {
+  btn.textContent = 'Approvato ✓';
+  btn.style.opacity = '0.7';
+  btn.disabled = true;
+  updateNotifCount();
+}
+
+function acceptNotif(btn) {
+  btn.textContent = 'Accettato ✓';
+  btn.style.opacity = '0.7';
+  btn.disabled = true;
+  updateNotifCount();
+}
+
+function declineNotif(btn) {
+  btn.closest('.notif-item').remove();
+  updateNotifCount();
+}
+
+function updateNotifCount() {
+  const unread = document.querySelectorAll('.notif-item.unread').length;
+  document.getElementById('notif-count').textContent = unread > 0 ? unread : '0';
+  document.getElementById('notif-count-sub').textContent = unread > 0 ? unread + ' nuove' : '0 nuove';
+}
+
+// PROFILE
+function showSettings() {
+  showToast('Impostazioni profilo · Prossimamente!');
+}
+
+// TOAST
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
