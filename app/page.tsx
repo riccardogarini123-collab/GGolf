@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import BottomNav from '@/components/BottomNav'
+import { useMatchStore } from '@/lib/match-store'
 import {
-  MOCK_MATCHES,
   FORMAT_LABELS,
   FORMAT_COLORS,
   type Match,
@@ -311,7 +311,8 @@ function EmptyState() {
 
 export default function FeedPage() {
   const [activeFilter, setActiveFilter] = useState<FilterId>('tutte')
-  const filtered = applyFilter(MOCK_MATCHES, activeFilter)
+  const matches = useMatchStore((s) => s.matches)
+  const filtered = applyFilter(matches, activeFilter)
 
   return (
     <div
